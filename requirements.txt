@@ -1,0 +1,7 @@
+torch>=1.13
+torchvision
+pillow
+tqdm
+numpy
+scikit-image
+opencv-python
