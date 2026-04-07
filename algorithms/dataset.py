@@ -37,8 +37,13 @@ class WatermarkDataset(Dataset):
 
         if self.watermark_paths:
             wm_path = random.choice(self.watermark_paths)
+            # wm = Image.open(wm_path).convert('L')  # grayscale
+            # wm = self.transform(wm)  # [1,H,W]
             wm = Image.open(wm_path).convert('L')  # grayscale
             wm = self.transform(wm)  # [1,H,W]
+
+            # 🔥 IMPORTANT: make watermark binary (for sharp extraction)
+            wm = (wm > 0.5).float()
         else:
             # synthetic watermark: small logo centered or random binary mask
             wm = self._synthetic_watermark()
@@ -52,7 +57,7 @@ class WatermarkDataset(Dataset):
         size = self.image_size
         mask = torch.zeros(1, size, size)
         # place a small square logo at center
-        s = size // 4
+        s = size // 6
         start = size//2 - s//2
         mask[:, start:start+s, start:start+s] = 1.0
         # optionally add random noise to mask
